@@ -9,6 +9,8 @@
   --o-color: #ec4899;
   --line: #e5e7eb;
   --win: #22c55e;
+  --win-text: #15803d;
+  --o-text: #db2777;
 }
 
 * {
@@ -90,7 +92,7 @@ h1 {
 }
 
 .score-x { color: var(--x-color); font-weight: 600; }
-.score-o { color: var(--o-color); font-weight: 600; }
+.score-o { color: var(--o-text); font-weight: 600; }
 .score-draw { color: var(--muted); font-weight: 600; }
 
 .btn-ghost {
@@ -134,7 +136,7 @@ h1 {
   font-weight: 600;
 }
 
-.status-won { color: var(--win); }
+.status-won { color: var(--win-text); }
 .status-draw { color: var(--muted); }
 
 /* --- Board --- */

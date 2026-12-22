@@ -1,5 +1,6 @@
-import type { Board, GameStatus, MoveResult, Player, WinLine } from './types';
+import type { Board, Difficulty, GameStatus, MoveResult, Player, WinLine } from './types';
 import { WIN_LINES } from './types';
+import { bestMove } from './minimax';
 
 export function emptyBoard(): Board {
   return Array(9).fill(null);
@@ -33,4 +34,13 @@ export function applyMove(board: Board, index: number, player: Player): MoveResu
   const next = board.slice();
   next[index] = player;
   return { board: next, ...evaluate(next) };
+}
+
+export function chooseAIMove(board: Board, difficulty: Difficulty): number {
+  const options = board.map((c, i) => (c === null ? i : -1)).filter((i) => i >= 0);
+  if (options.length === 0) return -1;
+  if (difficulty === 'easy') {
+    return options[Math.floor(Math.random() * options.length)];
+  }
+  return bestMove(board, 'O');
 }

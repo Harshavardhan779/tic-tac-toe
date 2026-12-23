@@ -234,7 +234,7 @@ describe('emptyBoard', () => {
 });
 
 describe('checkWinner', () => {
-  it.each(WIN_LINES)('detects a win on line %j', (line) => {
+  it.for(WIN_LINES)('detects a win on line %j', (line) => {
     const board = emptyBoard();
     for (const i of line) board[i] = 'X';
     expect(checkWinner(board)).toEqual(line);
@@ -514,8 +514,8 @@ function boardKey(board: Board, player: Player): string {
 }
 
 function minimax(board: Board, player: Player, ai: Player, depth: number, memo: Memo): number {
-  const winner = checkWinner(board);
-  if (winner !== null) return winner === ai ? 10 - depth : depth - 10;
+  const winLine = checkWinner(board);
+  if (winLine !== null) return board[winLine[0]] === ai ? 10 - depth : depth - 10;
   if (board.every((cell) => cell !== null)) return 0;
 
   const key = boardKey(board, player);
@@ -707,8 +707,8 @@ describe('useGame', () => {
     act(() => vi.advanceTimersByTime(300));
     expect(result.current.board.filter((c) => c === 'O')).toHaveLength(1);
     expect(result.current.current).toBe('X'); // turn returned to human
-    // second human move → exactly one more AI move
-    act(() => result.current.playAt(4));
+    // second human move → exactly one more AI move (cell 8, not 4: hard AI answers X@0 with center 4)
+    act(() => result.current.playAt(8));
     act(() => vi.advanceTimersByTime(300));
     expect(result.current.board.filter((c) => c === 'O')).toHaveLength(2);
   });
@@ -737,7 +737,7 @@ describe('useGame', () => {
     act(() => result.current.playAt(0)); // schedules AI
     act(() => result.current.setDifficulty('easy')); // must cancel it
     act(() => vi.advanceTimersByTime(300));
-    expect(result.current.board.filter((c) => c !== null)).toHaveLength(1); // only the human X
+    expect(result.current.board.filter((c) => c !== null)).toHaveLength(0); // setDifficulty reset the board; a stray AI move would make this >0
   });
 
   it('newRound keeps the score but resets the board', () => {
@@ -750,6 +750,18 @@ describe('useGame', () => {
     expect(result.current.board.every((c) => c === null)).toBe(true);
     expect(result.current.current).toBe('X');
     expect(result.current.winLine).toBeNull();
+  });
+
+  it('resetScores zeroes only the tally', () => {
+    const { result } = setup();
+    const sequence = [0, 3, 1, 4, 2];
+    for (const index of sequence) act(() => result.current.playAt(index));
+    expect(result.current.score.x).toBe(1);
+    const boardBefore = result.current.board;
+    act(() => result.current.resetScores());
+    expect(result.current.score).toEqual({ x: 0, o: 0, draw: 0 });
+    expect(result.current.board).toBe(boardBefore);
+    expect(result.current.status).toBe('won');
   });
 });
 ```
